@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Data - Sistem Laporan Keuangan Swadaya</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2C3E50;
+            --secondary: #27AE60;
+            --danger: #E74C3C;
+            --info: #3498DB;
+            --background: #ECF0F1;
+            --text: #2C3E50;
+            --light: #FFFFFF;
+            --muted: #7F8C8D;
+            --border: #BDC3C7;
+            --success: #27AE60;
+            --warning: #F39C12;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--light);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 30px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .header-brand i {
+            font-size: 1.5rem;
+            color: var(--info);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 280px;
+            height: calc(100vh - 70px);
+            background: var(--light);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            overflow-y: auto;
+            z-index: 999;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav-item {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav-link:hover,
+        .sidebar-nav-link.active {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .sidebar-nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 70px;
+            padding: 30px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--light);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            background: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--muted);
+        }
+
+        .tab.active {
+            background: var(--info);
+            color: var(--light);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--light);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(189, 195, 199, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(236, 240, 241, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .card-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border);
+            background: rgba(236, 240, 241, 0.3);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            gap: 20px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 12px 20px 12px 45px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--info);
+            color: var(--light);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--light);
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--light);
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--light);
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            background: var(--light);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .table th {
+            background: rgba(236, 240, 241, 0.5);
+            color: var(--primary);
+            font-weight: 600;
+            text-align: left;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-dialog {
+            background: var(--light);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(-50px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-dialog {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: var(--light);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+        }
+
+        .form-text {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: var(--light);
+            cursor: pointer;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--border);
+        }
+
+        .empty-state h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .toolbar-left,
+            .toolbar-right {
+                justify-content: space-between;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                border-radius: 10px;
+                margin-bottom: 5px;
+            }
+
+            .modal-dialog {
+                width: 95%;
+                margin: 20px;
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: var(--light);
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification-success {
+            background: var(--success);
+        }
+
+        .notification-error {
+            background: var(--danger);
+        }
+
+        .notification-info {
+            background: var(--info);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <a href="dashboard.html" class="header-brand">
+            <i class="fas fa-school"></i>
+            <span>SMP Asy Syarifiyah Tarogong</span>
+        </a>
+        
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="header-actions">
+            <div id="user-info"></div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+                <a href="dashboard.html" class="sidebar-nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="master-data.html" class="sidebar-nav-link active">
+                    <i class="fas fa-database"></i>
+                    <span>Master Data</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="transactions.html" class="sidebar-nav-link">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transaksi</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="reports.html" class="sidebar-nav-link">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Laporan</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="settings.html" class="sidebar-nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Pengaturan</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Master Data</h1>
+            <p>Kelola data master kegiatan, kategori biaya, dan pengguna sistem</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="kegiatan">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Kegiatan</span>
+            </button>
+            <button class="tab" data-tab="kategori">
+                <i class="fas fa-tags"></i>
+                <span>Kategori Biaya</span>
+            </button>
+            <button class="tab" data-tab="users" id="users-tab" style="display: none;">
+                <i class="fas fa-users"></i>
+                <span>Pengguna</span>
+            </button>
+        </div>
+
+        <!-- Kegiatan Tab Content -->
+        <div class="tab-content active" id="kegiatan-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Data Kegiatan</h3>
+                    <button class="btn btn-primary" onclick="openModal('kegiatan-modal')">
+                        <i class="fas fa-plus"></i>
+                        <span>Tambah Kegiatan</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="kegiatan-search" placeholder="Cari kegiatan...">
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <button class="btn btn-success btn-sm" onclick="exportData('kegiatan')">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table" id="kegiatan-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Kegiatan</th>
+                                    <th>Periode</th>
+                                    <th>Target Anggaran</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kegiatan-tbody">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kategori Tab Content -->
+        <div class="tab-content" id="kategori-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Data Kategori Biaya</h3>
+                    <button class="btn btn-primary" onclick="openModal('kategori-modal')">
+                        <i class="fas fa-plus"></i>
+                        <span>Tambah Kategori</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="kategori-search" placeholder="Cari kategori...">
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <button class="btn btn-success btn-sm" onclick="exportData('kategori')">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table" id="kategori-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Kategori</th>
+                                    <th>Klasifikasi</th>
+                                    <th>Deskripsi</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kategori-tbody">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Tab Content -->
+        <div class="tab-content" id="users-tab">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Data Pengguna</h3>
+                    <button class="btn btn-primary" onclick="openModal('user-modal')">
+                        <i class="fas fa-plus"></i>
+                        <span>Tambah Pengguna</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="users-search" placeholder="Cari pengguna...">
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <button class="btn btn-success btn-sm" onclick="exportData('users')">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table" id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Lengkap</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <!-- Data will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Kegiatan Modal -->
+    <div class="modal" id="kegiatan-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="kegiatan-modal-title">Tambah Kegiatan</h3>
+                <button class="modal-close" onclick="closeModal('kegiatan-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="kegiatan-form">
+                    <div class="form-group">
+                        <label class="form-label" for="kegiatan-nama">Nama Kegiatan</label>
+                        <input type="text" class="form-control" id="kegiatan-nama" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kegiatan-deskripsi">Deskripsi</label>
+                        <textarea class="form-control form-textarea" id="kegiatan-deskripsi" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kegiatan-periode">Periode</label>
+                        <input type="text" class="form-control" id="kegiatan-periode" placeholder="Contoh: 2024/2025" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kegiatan-tahun">Tahun Ajaran</label>
+                        <input type="text" class="form-control" id="kegiatan-tahun" placeholder="Contoh: 2024/2025" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kegiatan-target">Target Anggaran</label>
+                        <input type="number" class="form-control" id="kegiatan-target" min="0" step="1000" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kegiatan-status">Status</label>
+                        <select class="form-select" id="kegiatan-status" required>
+                            <option value="aktif">Aktif</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('kegiatan-modal')">Batal</button>
+                <button class="btn btn-primary" onclick="saveKegiatan()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kategori Modal -->
+    <div class="modal" id="kategori-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="kategori-modal-title">Tambah Kategori Biaya</h3>
+                <button class="modal-close" onclick="closeModal('kategori-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="kategori-form">
+                    <div class="form-group">
+                        <label class="form-label" for="kategori-nama">Nama Kategori</label>
+                        <input type="text" class="form-control" id="kategori-nama" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kategori-klasifikasi">Klasifikasi</label>
+                        <select class="form-select" id="kategori-klasifikasi" required>
+                            <option value="">Pilih Klasifikasi</option>
+                            <option value="langsung">Biaya Langsung</option>
+                            <option value="tidak_langsung">Biaya Tidak Langsung</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kategori-deskripsi">Deskripsi</label>
+                        <textarea class="form-control form-textarea" id="kategori-deskripsi" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="kategori-status">Status</label>
+                        <select class="form-select" id="kategori-status" required>
+                            <option value="aktif">Aktif</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('kategori-modal')">Batal</button>
+                <button class="btn btn-primary" onclick="saveKategori()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal" id="user-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title" id="user-modal-title">Tambah Pengguna</h3>
+                <button class="modal-close" onclick="closeModal('user-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <div class="form-group">
+                        <label class="form-label" for="user-nama">Nama Lengkap</label>
+                        <input type="text" class="form-control" id="user-nama" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-username">Username</label>
+                        <input type="text" class="form-control" id="user-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-email">Email</label>
+                        <input type="email" class="form-control" id="user-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-phone">Nomor Telepon</label>
+                        <input type="tel" class="form-control" id="user-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-role">Role</label>
+                        <select class="form-select" id="user-role" required>
+                            <option value="">Pilih Role</option>
+                            <option value="operator">Operator</option>
+                            <option value="bendahara">Bendahara</option>
+                            <option value="kepala_sekolah">Kepala Sekolah</option>
+                            <option value="yayasan">Yayasan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-status">Status</label>
+                        <select class="form-select" id="user-status" required>
+                            <option value="aktif">Aktif</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('user-modal')">Batal</button>
+                <button class="btn btn-primary" onclick="saveUser()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Global variables
+        let currentEditingId = null;
+        let currentTab = 'kegiatan';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Show users tab only for operators
+            if (Auth.hasRole('operator')) {
+                document.getElementById('users-tab').style.display = 'block';
+            }
+
+            // Initialize tab system
+            initializeTabs();
+            
+            // Load initial data
+            loadKegiatanData();
+            loadKategoriData();
+            loadUsersData();
+
+            // Setup search functionality
+            setupSearch();
+        });
+
+        // Initialize tab system
+        function initializeTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetTab = tab.dataset.tab;
+                    
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    document.getElementById(`${targetTab}-tab`).classList.add('active');
+                    
+                    currentTab = targetTab;
+                });
+            });
+        }
+
+        // Load kegiatan data
+        function loadKegiatanData() {
+            const kegiatan = AppData.get('kegiatan') || [];
+            const tbody = document.getElementById('kegiatan-tbody');
+            
+            if (kegiatan.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h4>Belum ada data kegiatan</h4>
+                            <p>Tambahkan data kegiatan untuk memulai</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = kegiatan.map(item => `
+                <tr>
+                    <td>
+                        <strong>${item.nama_kegiatan}</strong><br>
+                        <small class="text-muted">${item.deskripsi}</small>
+                    </td>
+                    <td>${item.periode}</td>
+                    <td class="text-right">${Utils.formatCurrency(item.target_anggaran)}</td>
+                    <td>
+                        <span class="badge ${item.status === 'aktif' ? 'badge-success' : 'badge-danger'}">
+                            ${item.status === 'aktif' ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-warning btn-sm" onclick="editKegiatan(${item.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteKegiatan(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load kategori data
+        function loadKategoriData() {
+            const kategori = AppData.get('kategori_biaya') || [];
+            const tbody = document.getElementById('kategori-tbody');
+            
+            if (kategori.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-tags"></i>
+                            <h4>Belum ada data kategori</h4>
+                            <p>Tambahkan kategori biaya untuk klasifikasi pengeluaran</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = kategori.map(item => `
+                <tr>
+                    <td>
+                        <strong>${item.nama_kategori}</strong>
+                    </td>
+                    <td>
+                        <span class="badge ${item.klasifikasi === 'langsung' ? 'badge-info' : 'badge-warning'}">
+                            ${item.klasifikasi === 'langsung' ? 'Biaya Langsung' : 'Biaya Tidak Langsung'}
+                        </span>
+                    </td>
+                    <td>${item.deskripsi}</td>
+                    <td>
+                        <span class="badge ${item.status === 'aktif' ? 'badge-success' : 'badge-danger'}">
+                            ${item.status === 'aktif' ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-warning btn-sm" onclick="editKategori(${item.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteKategori(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Load users data
+        function loadUsersData() {
+            const users = AppData.get('users') || [];
+            const tbody = document.getElementById('users-tbody');
+            
+            if (users.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h4>Belum ada data pengguna</h4>
+                            <p>Tambahkan pengguna untuk mengakses sistem</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = users.map(item => `
+                <tr>
+                    <td>
+                        <strong>${item.nama_lengkap}</strong>
+                    </td>
+                    <td>${item.username}</td>
+                    <td>
+                        <span class="badge badge-info">
+                            ${item.role.replace('_', ' ').toUpperCase()}
+                        </span>
+                    </td>
+                    <td>${item.email}</td>
+                    <td>
+                        <span class="badge ${item.status === 'aktif' ? 'badge-success' : 'badge-danger'}">
+                            ${item.status === 'aktif' ? 'Aktif' : 'Nonaktif'}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-warning btn-sm" onclick="editUser(${item.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser(${item.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Setup search functionality
+        function setupSearch() {
+            // Kegiatan search
+            document.getElementById('kegiatan-search').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#kegiatan-tbody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+
+            // Kategori search
+            document.getElementById('kategori-search').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#kategori-tbody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+
+            // Users search
+            document.getElementById('users-search').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#users-tbody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+            currentEditingId = null;
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+            currentEditingId = null;
+            
+            // Reset forms
+            if (modalId === 'kegiatan-modal') {
+                document.getElementById('kegiatan-form').reset();
+                document.getElementById('kegiatan-modal-title').textContent = 'Tambah Kegiatan';
+            } else if (modalId === 'kategori-modal') {
+                document.getElementById('kategori-form').reset();
+                document.getElementById('kategori-modal-title').textContent = 'Tambah Kategori Biaya';
+            } else if (modalId === 'user-modal') {
+                document.getElementById('user-form').reset();
+                document.getElementById('user-modal-title').textContent = 'Tambah Pengguna';
+            }
+        }
+
+        // Kegiatan functions
+        function editKegiatan(id) {
+            const kegiatan = AppData.find('kegiatan', id);
+            if (!kegiatan) return;
+
+            currentEditingId = id;
+            
+            document.getElementById('kegiatan-nama').value = kegiatan.nama_kegiatan;
+            document.getElementById('kegiatan-deskripsi').value = kegiatan.deskripsi;
+            document.getElementById('kegiatan-periode').value = kegiatan.periode;
+            document.getElementById('kegiatan-tahun').value = kegiatan.tahun_ajaran;
+            document.getElementById('kegiatan-target').value = kegiatan.target_anggaran;
+            document.getElementById('kegiatan-status').value = kegiatan.status;
+            
+            document.getElementById('kegiatan-modal-title').textContent = 'Edit Kegiatan';
+            openModal('kegiatan-modal');
+        }
+
+        function deleteKegiatan(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus kegiatan ini?')) {
+                if (AppData.delete('kegiatan', id)) {
+                    Utils.showNotification('Kegiatan berhasil dihapus', 'success');
+                    loadKegiatanData();
+                } else {
+                    Utils.showNotification('Gagal menghapus kegiatan', 'error');
+                }
+            }
+        }
+
+        function saveKegiatan() {
+            const form = document.getElementById('kegiatan-form');
+            const formData = new FormData(form);
+            
+            const kegiatanData = {
+                nama_kegiatan: formData.get('kegiatan-nama') || document.getElementById('kegiatan-nama').value,
+                deskripsi: formData.get('kegiatan-deskripsi') || document.getElementById('kegiatan-deskripsi').value,
+                periode: formData.get('kegiatan-periode') || document.getElementById('kegiatan-periode').value,
+                tahun_ajaran: formData.get('kegiatan-tahun') || document.getElementById('kegiatan-tahun').value,
+                target_anggaran: parseFloat(formData.get('kegiatan-target') || document.getElementById('kegiatan-target').value),
+                status: formData.get('kegiatan-status') || document.getElementById('kegiatan-status').value,
+                updated_at: new Date().toISOString()
+            };
+
+            if (currentEditingId) {
+                kegiatanData.id = currentEditingId;
+                if (AppData.update('kegiatan', currentEditingId, kegiatanData)) {
+                    Utils.showNotification('Kegiatan berhasil diperbarui', 'success');
+                } else {
+                    Utils.showNotification('Gagal memperbarui kegiatan', 'error');
+                }
+            } else {
+                kegiatanData.id = Date.now();
+                kegiatanData.created_at = new Date().toISOString();
+                AppData.add('kegiatan', kegiatanData);
+                Utils.showNotification('Kegiatan berhasil ditambahkan', 'success');
+            }
+
+            closeModal('kegiatan-modal');
+            loadKegiatanData();
+        }
+
+        // Kategori functions
+        function editKategori(id) {
+            const kategori = AppData.find('kategori_biaya', id);
+            if (!kategori) return;
+
+            currentEditingId = id;
+            
+            document.getElementById('kategori-nama').value = kategori.nama_kategori;
+            document.getElementById('kategori-klasifikasi').value = kategori.klasifikasi;
+            document.getElementById('kategori-deskripsi').value = kategori.deskripsi;
+            document.getElementById('kategori-status').value = kategori.status;
+            
+            document.getElementById('kategori-modal-title').textContent = 'Edit Kategori Biaya';
+            openModal('kategori-modal');
+        }
+
+        function deleteKategori(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus kategori ini?')) {
+                if (AppData.delete('kategori_biaya', id)) {
+                    Utils.showNotification('Kategori berhasil dihapus', 'success');
+                    loadKategoriData();
+                } else {
+                    Utils.showNotification('Gagal menghapus kategori', 'error');
+                }
+            }
+        }
+
+        function saveKategori() {
+            const form = document.getElementById('kategori-form');
+            const formData = new FormData(form);
+            
+            const kategoriData = {
+                nama_kategori: formData.get('kategori-nama') || document.getElementById('kategori-nama').value,
+                klasifikasi: formData.get('kategori-klasifikasi') || document.getElementById('kategori-klasifikasi').value,
+                deskripsi: formData.get('kategori-deskripsi') || document.getElementById('kategori-deskripsi').value,
+                status: formData.get('kategori-status') || document.getElementById('kategori-status').value,
+                updated_at: new Date().toISOString()
+            };
+
+            if (currentEditingId) {
+                kategoriData.id = currentEditingId;
+                if (AppData.update('kategori_biaya', currentEditingId, kategoriData)) {
+                    Utils.showNotification('Kategori berhasil diperbarui', 'success');
+                } else {
+                    Utils.showNotification('Gagal memperbarui kategori', 'error');
+                }
+            } else {
+                kategoriData.id = Date.now();
+                kategoriData.created_at = new Date().toISOString();
+                AppData.add('kategori_biaya', kategoriData);
+                Utils.showNotification('Kategori berhasil ditambahkan', 'success');
+            }
+
+            closeModal('kategori-modal');
+            loadKategoriData();
+        }
+
+        // User functions (for operators only)
+        function editUser(id) {
+            if (!Auth.hasRole('operator')) {
+                Utils.showNotification('Anda tidak memiliki akses untuk mengedit pengguna', 'error');
+                return;
+            }
+
+            const user = AppData.find('users', id);
+            if (!user) return;
+
+            currentEditingId = id;
+            
+            document.getElementById('user-nama').value = user.nama_lengkap;
+            document.getElementById('user-username').value = user.username;
+            document.getElementById('user-email').value = user.email;
+            document.getElementById('user-phone').value = user.no_hp;
+            document.getElementById('user-role').value = user.role;
+            document.getElementById('user-status').value = user.status;
+            
+            document.getElementById('user-modal-title').textContent = 'Edit Pengguna';
+            openModal('user-modal');
+        }
+
+        function deleteUser(id) {
+            if (!Auth.hasRole('operator')) {
+                Utils.showNotification('Anda tidak memiliki akses untuk menghapus pengguna', 'error');
+                return;
+            }
+
+            if (confirm('Apakah Anda yakin ingin menghapus pengguna ini?')) {
+                if (AppData.delete('users', id)) {
+                    Utils.showNotification('Pengguna berhasil dihapus', 'success');
+                    loadUsersData();
+                } else {
+                    Utils.showNotification('Gagal menghapus pengguna', 'error');
+                }
+            }
+        }
+
+        function saveUser() {
+            if (!Auth.hasRole('operator')) {
+                Utils.showNotification('Anda tidak memiliki akses untuk menambah/mengedit pengguna', 'error');
+                return;
+            }
+
+            const form = document.getElementById('user-form');
+            const formData = new FormData(form);
+            
+            const userData = {
+                nama_lengkap: formData.get('user-nama') || document.getElementById('user-nama').value,
+                username: formData.get('user-username') || document.getElementById('user-username').value,
+                email: formData.get('user-email') || document.getElementById('user-email').value,
+                no_hp: formData.get('user-phone') || document.getElementById('user-phone').value,
+                role: formData.get('user-role') || document.getElementById('user-role').value,
+                status: formData.get('user-status') || document.getElementById('user-status').value,
+                password: 'admin123', // Default password
+                updated_at: new Date().toISOString()
+            };
+
+            // Validation
+            if (!userData.nama_lengkap || !userData.username || !userData.email || !userData.role) {
+                Utils.showNotification('Harap lengkapi semua field yang wajib diisi', 'error');
+                return;
+            }
+
+            if (currentEditingId) {
+                userData.id = currentEditingId;
+                if (AppData.update('users', currentEditingId, userData)) {
+                    Utils.showNotification('Pengguna berhasil diperbarui', 'success');
+                } else {
+                    Utils.showNotification('Gagal memperbarui pengguna', 'error');
+                }
+            } else {
+                userData.id = Date.now();
+                userData.created_at = new Date().toISOString();
+                AppData.add('users', userData);
+                Utils.showNotification('Pengguna berhasil ditambahkan', 'success');
+            }
+
+            closeModal('user-modal');
+            loadUsersData();
+        }
+
+        // Export data function
+        function exportData(type) {
+            let data = [];
+            let filename = '';
+
+            switch (type) {
+                case 'kegiatan':
+                    data = AppData.get('kegiatan') || [];
+                    filename = 'data-kegiatan';
+                    break;
+                case 'kategori':
+                    data = AppData.get('kategori_biaya') || [];
+                    filename = 'data-kategori-biaya';
+                    break;
+                case 'users':
+                    data = AppData.get('users') || [];
+                    filename = 'data-pengguna';
+                    break;
+            }
+
+            if (data.length === 0) {
+                Utils.showNotification('Tidak ada data untuk diexport', 'error');
+                return;
+            }
+
+            ExportModule.exportToExcel(data, filename);
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                const modalId = e.target.id;
+                closeModal(modalId);
+            }
+        });
+    </script>
+</body>
+</html>

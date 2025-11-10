@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan - Sistem Laporan Keuangan Swadaya</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2C3E50;
+            --secondary: #27AE60;
+            --danger: #E74C3C;
+            --info: #3498DB;
+            --background: #ECF0F1;
+            --text: #2C3E50;
+            --light: #FFFFFF;
+            --muted: #7F8C8D;
+            --border: #BDC3C7;
+            --success: #27AE60;
+            --warning: #F39C12;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--light);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 30px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .header-brand i {
+            font-size: 1.5rem;
+            color: var(--info);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 280px;
+            height: calc(100vh - 70px);
+            background: var(--light);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            overflow-y: auto;
+            z-index: 999;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav-item {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            color: var(--muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-nav-link:hover,
+        .sidebar-nav-link.active {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .sidebar-nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 70px;
+            padding: 30px;
+            min-height: calc(100vh - 70px);
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--light);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(189, 195, 199, 0.2);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(236, 240, 241, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .card-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border);
+            background: rgba(236, 240, 241, 0.3);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-weight: 500;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .filter-control {
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: var(--light);
+            transition: all 0.3s ease;
+        }
+
+        .filter-control:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--info);
+            color: var(--light);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--light);
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--light);
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            background: var(--border);
+            border-color: var(--muted);
+        }
+
+        /* Report Preview */
+        .report-preview {
+            background: var(--light);
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .report-header {
+            background: var(--primary);
+            color: var(--light);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .report-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .report-header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .report-body {
+            padding: 40px;
+        }
+
+        .report-section {
+            margin-bottom: 30px;
+        }
+
+        .report-section h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--info);
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .report-table th {
+            background: rgba(236, 240, 241, 0.5);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .report-table .text-right {
+            text-align: right;
+        }
+
+        .report-total {
+            font-weight: 700;
+            color: var(--primary);
+            background: rgba(236, 240, 241, 0.3);
+        }
+
+        .report-summary {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(39, 174, 96, 0.1) 100%);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .report-summary h4 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(189, 195, 199, 0.2);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .summary-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-amount {
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--border);
+        }
+
+        .empty-state h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--info);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .report-body {
+                padding: 20px;
+            }
+
+            .report-header {
+                padding: 20px;
+            }
+
+            .report-header h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: var(--light);
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification-success {
+            background: var(--success);
+        }
+
+        .notification-error {
+            background: var(--danger);
+        }
+
+        .notification-info {
+            background: var(--info);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Full Costing Report Styles */
+        .full-costing-report {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.6;
+        }
+
+        .full-costing-report .report-header {
+            background: #2C3E50;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .full-costing-report .report-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .full-costing-report .report-header .school-info {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .full-costing-report .report-header .report-period {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .full-costing-report .report-body {
+            padding: 40px;
+            background: white;
+        }
+
+        .full-costing-report .section {
+            margin-bottom: 30px;
+        }
+
+        .full-costing-report .section-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498DB;
+        }
+
+        .full-costing-report .subsection-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2C3E50;
+            margin-bottom: 15px;
+            margin-top: 25px;
+        }
+
+        .full-costing-report .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .full-costing-report .report-table th {
+            background: #34495E;
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .full-costing-report .report-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #ECF0F1;
+        }
+
+        .full-costing-report .report-table .indent-1 {
+            padding-left: 30px;
+        }
+
+        .full-costing-report .report-table .indent-2 {
+            padding-left: 50px;
+        }
+
+        .full-costing-report .amount {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .full-costing-report .total-row {
+            background: #ECF0F1;
+            font-weight: bold;
+        }
+
+        .full-costing-report .grand-total {
+            background: #2C3E50;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .full-costing-report .costing-summary {
+            background: linear-gradient(135deg, #3498DB 0%, #27AE60 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .full-costing-report .costing-summary h4 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .full-costing-report .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .full-costing-report .summary-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .full-costing-report .summary-amount {
+            font-weight: 600;
+        }
+
+        .full-costing-report .report-footer {
+            background: #ECF0F1;
+            padding: 30px;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <a href="dashboard.html" class="header-brand">
+            <i class="fas fa-school"></i>
+            <span>SMP Asy Syarifiyah Tarogong</span>
+        </a>
+        
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="header-actions">
+            <div id="user-info"></div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+                <a href="dashboard.html" class="sidebar-nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="master-data.html" class="sidebar-nav-link">
+                    <i class="fas fa-database"></i>
+                    <span>Master Data</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="transactions.html" class="sidebar-nav-link">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transaksi</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="reports.html" class="sidebar-nav-link active">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Laporan</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="settings.html" class="sidebar-nav-link">
+                    <i class="fas fa-cog"></i>
+                    <span>Pengaturan</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>Laporan Keuangan</h1>
+            <p>Generate laporan keuangan dengan metode full costing</p>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h3 style="margin-bottom: 25px; color: var(--primary);">
+                <i class="fas fa-filter"></i> Filter Laporan
+            </h3>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Jenis Laporan</label>
+                    <select class="filter-control" id="report-type">
+                        <option value="kegiatan">Laporan per Kegiatan</option>
+                        <option value="konsolidasi">Laporan Konsolidasi</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="kegiatan-filter-group">
+                    <label class="filter-label">Kegiatan</label>
+                    <select class="filter-control" id="kegiatan-filter">
+                        <option value="">Pilih Kegiatan</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Periode Awal</label>
+                    <input type="date" class="filter-control" id="start-date">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Periode Akhir</label>
+                    <input type="date" class="filter-control" id="end-date">
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-outline" onclick="resetFilters()">
+                    <i class="fas fa-refresh"></i>
+                    Reset
+                </button>
+                <button class="btn btn-primary" onclick="generateReport()">
+                    <i class="fas fa-chart-line"></i>
+                    Generate Laporan
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Sedang memproses laporan...</p>
+        </div>
+
+        <!-- Report Preview -->
+        <div id="report-preview" style="display: none;">
+            <!-- Report content will be populated by JavaScript -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+            <i class="fas fa-file-alt"></i>
+            <h4>Belum ada laporan yang dihasilkan</h4>
+            <p>Pilih filter dan klik "Generate Laporan" untuk membuat laporan keuangan</p>
+        </div>
+    </main>
+
+    <script src="main.js"></script>
+    <script>
+        // Global variables
+        let currentReport = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check authentication
+            if (!Auth.isLoggedIn()) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Initialize filter options
+            initializeFilters();
+            
+            // Set default dates
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            document.getElementById('start-date').value = firstDay.toISOString().split('T')[0];
+            document.getElementById('end-date').value = today.toISOString().split('T')[0];
+
+            // Setup report type change handler
+            document.getElementById('report-type').addEventListener('change', (e) => {
+                const kegiatanGroup = document.getElementById('kegiatan-filter-group');
+                if (e.target.value === 'konsolidasi') {
+                    kegiatanGroup.style.display = 'none';
+                } else {
+                    kegiatanGroup.style.display = 'block';
+                }
+            });
+        });
+
+        // Initialize filter options
+        function initializeFilters() {
+            const kegiatan = AppData.get('kegiatan') || [];
+            const select = document.getElementById('kegiatan-filter');
+
+            // Clear existing options except the first one
+            const firstOption = select.options[0];
+            select.innerHTML = '';
+            select.appendChild(firstOption);
+
+            // Add kegiatan options
+            kegiatan.forEach(item => {
+                if (item.status === 'aktif') {
+                    const option = new Option(item.nama_kegiatan, item.id);
+                    select.add(option);
+                }
+            });
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('report-type').value = 'kegiatan';
+            document.getElementById('kegiatan-filter').value = '';
+            
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            document.getElementById('start-date').value = firstDay.toISOString().split('T')[0];
+            document.getElementById('end-date').value = today.toISOString().split('T')[0];
+            
+            document.getElementById('kegiatan-filter-group').style.display = 'block';
+            document.getElementById('report-preview').style.display = 'none';
+            document.getElementById('empty-state').style.display = 'block';
+        }
+
+        // Generate report
+        function generateReport() {
+            const reportType = document.getElementById('report-type').value;
+            const kegiatanId = document.getElementById('kegiatan-filter').value;
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('end-date').value;
+
+            // Validation
+            if (reportType === 'kegiatan' && !kegiatanId) {
+                Utils.showNotification('Pilih kegiatan untuk laporan per kegiatan', 'error');
+                return;
+            }
+
+            if (!startDate || !endDate) {
+                Utils.showNotification('Pilih periode tanggal', 'error');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('report-preview').style.display = 'none';
+            document.getElementById('empty-state').style.display = 'none';
+
+            // Simulate processing time
+            setTimeout(() => {
+                try {
+                    let report;
+                    
+                    if (reportType === 'kegiatan') {
+                        report = FullCostingEngine.generateReport(parseInt(kegiatanId), startDate, endDate);
+                        if (!report) {
+                            throw new Error('Kegiatan tidak ditemukan');
+                        }
+                    } else {
+                        report = FullCostingEngine.generateConsolidatedReport(startDate, endDate);
+                    }
+
+                    currentReport = {
+                        type: reportType,
+                        data: report,
+                        period: { start: startDate, end: endDate },
+                        generatedAt: new Date().toISOString()
+                    };
+
+                    displayReport(currentReport);
+                    
+                    document.getElementById('loading').classList.remove('show');
+                    Utils.showNotification('Laporan berhasil dihasilkan', 'success');
+                } catch (error) {
+                    document.getElementById('loading').classList.remove('show');
+                    document.getElementById('empty-state').style.display = 'block';
+                    Utils.showNotification('Gagal menghasilkan laporan: ' + error.message, 'error');
+                }
+            }, 1500);
+        }
+
+        // Display report
+        function displayReport(reportData) {
+            const previewContainer = document.getElementById('report-preview');
+            
+            if (reportData.type === 'kegiatan') {
+                previewContainer.innerHTML = generateKegiatanReportHTML(reportData);
+            } else {
+                previewContainer.innerHTML = generateConsolidatedReportHTML(reportData);
+            }
+            
+            previewContainer.style.display = 'block';
+        }
+
+        // Generate kegiatan report HTML
+        function generateKegiatanReportHTML(reportData) {
+            const report = reportData.data;
+            const kegiatan = report.kegiatan;
+            
+            return `
+                <div class="report-preview full-costing-report">
+                    <div class="report-header">
+                        <div class="school-info">SMP ASY SYARIFIYAH TAROGONG</div>
+                        <h2>LAPORAN KEUANGAN KEGIATAN</h2>
+                        <div class="report-period">
+                            Periode: ${Utils.formatDate(reportData.period.start)} - ${Utils.formatDate(reportData.period.end)}
+                        </div>
+                        <div class="report-period">
+                            Kegiatan: ${kegiatan.nama_kegiatan}
+                        </div>
+                        <div class="report-period">
+                            Generated: ${Utils.formatDate(reportData.generatedAt)}
+                        </div>
+                    </div>
+                    
+                    <div class="report-body">
+                        <!-- Section A: Pemasukan -->
+                        <div class="section">
+                            <h3 class="section-title">A. PEMASUKAN</h3>
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Sumber Dana</th>
+                                        <th class="text-right">Jumlah</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${AppData.get('pemasukan')
+                                        .filter(p => p.kegiatan_id === kegiatan.id && 
+                                                p.tanggal >= reportData.period.start && 
+                                                p.tanggal <= reportData.period.end)
+                                        .map(p => `
+                                            <tr>
+                                                <td>${Utils.formatDate(p.tanggal)}</td>
+                                                <td>${p.sumber_dana}</td>
+                                                <td class="amount">${Utils.formatCurrency(p.jumlah)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    <tr class="total-row">
+                                        <td colspan="2"><strong>Total Pemasukan</strong></td>
+                                        <td class="amount"><strong>${Utils.formatCurrency(report.pemasukan)}</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Section B: Pengeluaran (Full Costing) -->
+                        <div class="section">
+                            <h3 class="section-title">B. PENGELUARAN (FULL COSTING)</h3>
+                            
+                            <!-- Biaya Langsung -->
+                            <div class="subsection">
+                                <h4 class="subsection-title">I. BIAYA LANGSUNG</h4>
+                                <table class="report-table">
+                                    <tbody>
+                                        ${Object.entries(report.detailBiayaLangsung).map(([kategori, total]) => `
+                                            <tr>
+                                                <td class="indent-1">${kategori}</td>
+                                                <td class="amount">${Utils.formatCurrency(total)}</td>
+                                            </tr>
+                                        `).join('')}
+                                        ${Object.keys(report.detailBiayaLangsung).length === 0 ? '<tr><td class="indent-1" colspan="2">Tidak ada biaya langsung</td></tr>' : ''}
+                                        <tr class="total-row">
+                                            <td class="indent-1"><strong>Total Biaya Langsung</strong></td>
+                                            <td class="amount"><strong>${Utils.formatCurrency(report.biayaLangsung)}</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Biaya Tidak Langsung -->
+                            <div class="subsection">
+                                <h4 class="subsection-title">II. BIAYA TIDAK LANGSUNG</h4>
+                                <table class="report-table">
+                                    <tbody>
+                                        ${Object.entries(report.detailBiayaTidakLangsung).map(([kategori, total]) => `
+                                            <tr>
+                                                <td class="indent-1">${kategori}</td>
+                                                <td class="amount">${Utils.formatCurrency(total)}</td>
+                                            </tr>
+                                        `).join('')}
+                                        ${Object.keys(report.detailBiayaTidakLangsung).length === 0 ? '<tr><td class="indent-1" colspan="2">Tidak ada biaya tidak langsung</td></tr>' : ''}
+                                        <tr class="total-row">
+                                            <td class="indent-1"><strong>Total Biaya Tidak Langsung</strong></td>
+                                            <td class="amount"><strong>${Utils.formatCurrency(report.biayaTidakLangsung)}</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Total Pengeluaran -->
+                            <table class="report-table">
+                                <tr class="grand-total">
+                                    <td><strong>TOTAL PENGELUARAN (FULL COSTING)</strong></td>
+                                    <td class="amount"><strong>${Utils.formatCurrency(report.totalBiaya)}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Section C: Saldo -->
+                        <div class="section">
+                            <h3 class="section-title">C. SALDO</h3>
+                            <div class="costing-summary">
+                                <h4><i class="fas fa-calculator"></i> Perhitungan Saldo</h4>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-plus-circle"></i>
+                                        <span>Total Pemasukan</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.pemasukan)}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-minus-circle"></i>
+                                        <span>Total Pengeluaran (Full Costing)</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.totalBiaya)}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-wallet"></i>
+                                        <span>Saldo Akhir</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.saldo)}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section D: Analisis -->
+                        <div class="section">
+                            <h3 class="section-title">D. ANALISIS</h3>
+                            <div style="background: rgba(236, 240, 241, 0.3); padding: 20px; border-radius: 10px;">
+                                <p><strong>Efisiensi Pengelolaan Dana:</strong> ${report.efisiensi.toFixed(2)}%</p>
+                                <p><strong>Status Keuangan:</strong> ${report.saldo > 0 ? 'SURPLUS' : 'DEFISIT'}</p>
+                                <p><strong>Total Biaya per Peserta:</strong> ${Utils.formatCurrency(report.totalBiaya)}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-footer">
+                        <p>Laporan ini dihasilkan oleh sistem dengan metode Full Costing</p>
+                        <p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
+                        <p>Diverifikasi oleh: ${Auth.currentUser ? Auth.currentUser.nama_lengkap : 'System'}</p>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div style="display: flex; gap: 15px; justify-content: center;">
+                        <button class="btn btn-success" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            Export PDF
+                        </button>
+                        <button class="btn btn-warning" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel"></i>
+                            Export Excel
+                        </button>
+                        <button class="btn btn-primary" onclick="printReport()">
+                            <i class="fas fa-print"></i>
+                            Print
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate consolidated report HTML
+        function generateConsolidatedReportHTML(reportData) {
+            const report = reportData.data;
+            
+            return `
+                <div class="report-preview full-costing-report">
+                    <div class="report-header">
+                        <div class="school-info">SMP ASY SYARIFIYAH TAROGONG</div>
+                        <h2>LAPORAN KEUANGAN KONSOLIDASI</h2>
+                        <div class="report-period">
+                            Periode: ${Utils.formatDate(reportData.period.start)} - ${Utils.formatDate(reportData.period.end)}
+                        </div>
+                        <div class="report-period">
+                            Generated: ${Utils.formatDate(reportData.generatedAt)}
+                        </div>
+                    </div>
+                    
+                    <div class="report-body">
+                        <!-- Summary Semua Kegiatan -->
+                        <div class="section">
+                            <h3 class="section-title">RINGKASAN KESELURUHAN KEGIATAN</h3>
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Kegiatan</th>
+                                        <th class="text-right">Pemasukan</th>
+                                        <th class="text-right">Biaya Langsung</th>
+                                        <th class="text-right">Biaya Tidak Langsung</th>
+                                        <th class="text-right">Total Biaya</th>
+                                        <th class="text-right">Saldo</th>
+                                        <th class="text-right">Efisiensi (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${report.reports.map(r => `
+                                        <tr>
+                                            <td>${r.kegiatan.nama_kegiatan}</td>
+                                            <td class="amount">${Utils.formatCurrency(r.report.pemasukan)}</td>
+                                            <td class="amount">${Utils.formatCurrency(r.report.biayaLangsung)}</td>
+                                            <td class="amount">${Utils.formatCurrency(r.report.biayaTidakLangsung)}</td>
+                                            <td class="amount">${Utils.formatCurrency(r.report.totalBiaya)}</td>
+                                            <td class="amount">${Utils.formatCurrency(r.report.saldo)}</td>
+                                            <td class="amount">${r.report.efisiensi.toFixed(2)}%</td>
+                                        </tr>
+                                    `).join('')}
+                                    <tr class="grand-total">
+                                        <td><strong>TOTAL KESELURUHAN</strong></td>
+                                        <td class="amount"><strong>${Utils.formatCurrency(report.summary.totalPemasukan)}</strong></td>
+                                        <td class="amount"><strong>${Utils.formatCurrency(report.summary.totalBiayaLangsung)}</strong></td>
+                                        <td class="amount"><strong>${Utils.formatCurrency(report.summary.totalBiayaTidakLangsung)}</strong></td>
+                                        <td class="amount"><strong>${Utils.formatCurrency(report.summary.totalPengeluaran)}</strong></td>
+                                        <td class="amount"><strong>${Utils.formatCurrency(report.summary.totalSaldo)}</strong></td>
+                                        <td class="amount"><strong>${(report.summary.totalPengeluaran / report.summary.totalPemasukan * 100).toFixed(2)}%</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Analisis Konsolidasi -->
+                        <div class="section">
+                            <h3 class="section-title">ANALISIS KONSOLIDASI</h3>
+                            <div class="costing-summary">
+                                <h4><i class="fas fa-chart-pie"></i> Ringkasan Konsolidasi</h4>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-arrow-down"></i>
+                                        <span>Total Pemasukan Semua Kegiatan</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.summary.totalPemasukan)}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>Total Biaya Langsung</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.summary.totalBiayaLangsung)}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>Total Biaya Tidak Langsung</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.summary.totalBiayaTidakLangsung)}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>Total Pengeluaran (Full Costing)</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.summary.totalPengeluaran)}</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">
+                                        <i class="fas fa-wallet"></i>
+                                        <span>Total Saldo Semua Kegiatan</span>
+                                    </div>
+                                    <div class="summary-amount">${Utils.formatCurrency(report.summary.totalSaldo)}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rekomendasi -->
+                        <div class="section">
+                            <h3 class="section-title">REKOMENDASI</h3>
+                            <div style="background: rgba(39, 174, 96, 0.1); padding: 20px; border-radius: 10px; border-left: 4px solid var(--success);">
+                                <p><strong>1. Optimalisasi Biaya:</strong> Lakukan analisis mendalam pada biaya tidak langsung untuk meningkatkan efisiensi.</p>
+                                <p><strong>2. Monitoring Real-time:</strong> Gunakan dashboard untuk monitoring real-time transaksi dan saldo.</p>
+                                <p><strong>3. Transparansi:</strong> Sampaikan laporan ini kepada orangtua siswa untuk meningkatkan transparansi.</p>
+                                <p><strong>4. Evaluasi Berkala:</strong> Lakukan evaluasi kegiatan berdasarkan analisis full costing ini.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="report-footer">
+                        <p>Laporan konsolidasi ini dihasilkan oleh sistem dengan metode Full Costing</p>
+                        <p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
+                        <p>Diverifikasi oleh: ${Auth.currentUser ? Auth.currentUser.nama_lengkap : 'System'}</p>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div style="display: flex; gap: 15px; justify-content: center;">
+                        <button class="btn btn-success" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf"></i>
+                            Export PDF
+                        </button>
+                        <button class="btn btn-warning" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel"></i>
+                            Export Excel
+                        </button>
+                        <button class="btn btn-primary" onclick="printReport()">
+                            <i class="fas fa-print"></i>
+                            Print
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Export functions
+        function exportToPDF() {
+            if (!currentReport) {
+                Utils.showNotification('Tidak ada laporan untuk diexport', 'error');
+                return;
+            }
+
+            const filename = currentReport.type === 'kegiatan' ? 
+                `laporan-kegiatan-${currentReport.data.kegiatan.nama_kegiatan.replace(/\s+/g, '-')}` :
+                'laporan-konsolidasi';
+            
+            ExportModule.exportToPDF(currentReport, filename);
+        }
+
+        function exportToExcel() {
+            if (!currentReport) {
+                Utils.showNotification('Tidak ada laporan untuk diexport', 'error');
+                return;
+            }
+
+            const filename = currentReport.type === 'kegiatan' ? 
+                `laporan-kegiatan-${currentReport.data.kegiatan.nama_kegiatan.replace(/\s+/g, '-')}` :
+                'laporan-konsolidasi';
+            
+            ExportModule.exportToExcel(currentReport, filename);
+        }
+
+        function printReport() {
+            if (!currentReport) {
+                Utils.showNotification('Tidak ada laporan untuk dicetak', 'error');
+                return;
+            }
+
+            const printWindow = window.open('', '_blank');
+            const reportHTML = document.querySelector('.full-costing-report').outerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Laporan Keuangan - SMP Asy Syarifiyah Tarogong</title>
+                    <style>
+                        body { font-family: 'Times New Roman', serif; margin: 0; padding: 20px; }
+                        .full-costing-report { width: 100%; }
+                        @media print {
+                            .card-footer { display: none; }
+                            body { margin: 0; padding: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${reportHTML}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.print();
+        }
+    </script>
+</body>
+</html>
